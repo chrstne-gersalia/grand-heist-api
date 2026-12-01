@@ -11,15 +11,33 @@
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
-    uq_player_nickname: {
-        status: 409,
-        code: 'NICKNAME_TAKEN',
-        message: 'That nickname is already used in this game.',
-      },
-    
-      sessions_set_id_fkey: {
-        status: 409,
-        code: 'QUESTION_SET_IN_USE',
-        message: 'This question set is used in a game and cannot be deleted.',
-      },
+  uq_player_nickname: {
+    status: 409,
+    code: 'NICKNAME_TAKEN',
+    message: 'That nickname is already used in this game.',
+  },
+
+  sessions_set_id_fkey: {
+    status: 409,
+    code: 'QUESTION_SET_IN_USE',
+    message: 'This question set is used in a game and cannot be deleted.',
+  },
+
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'That school ID is already registered.',
+  },
+
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'That email is already registered.',
+  },
+
+  users_username_key: {
+    status: 409,
+    code: 'USERNAME_TAKEN',
+    message: 'That username is already registered.',
+  },
 };

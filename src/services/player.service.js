@@ -1,13 +1,18 @@
+
 const playerRepository = require('../repositories/player.repository');
 const vaultTierRepository = require('../repositories/vault-tier.repository');
 const sessionService = require('./session.service');
 
-const { notFound, conflict } = require('../errors/app-error');
+const { notFound, conflict, forbidden } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 
 const MAX_PLAYERS = 30;
 
 async function join(code, nickname, user) {
+    if (String(user.role).toUpperCase() !== 'PLAYER') {
+        throw forbidden('Only player accounts may join a session.');
+    }
+
     const session = await sessionService.findOrFail(code);
 
     const seat = await playerRepository.findSeat(session.session_id, user.user_id);
@@ -54,7 +59,10 @@ async function join(code, nickname, user) {
         return { session, player, created: true };
     } catch (error) {
         if (constraintOf(error) === 'uq_one_seat') {
-            const existing = await playerRepository.findSeat(session.session_id, user.user_id);
+            const existing = await playerRepository.findSeat(
+                session.session_id,
+                user.user_id
+            );
 
             if (existing) {
                 return { session, player: existing, created: false };
