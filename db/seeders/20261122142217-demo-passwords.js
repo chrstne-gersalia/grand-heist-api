@@ -10,7 +10,12 @@ module.exports = {
     await queryInterface.bulkUpdate(
       'users',
       { password_hash: hash },
-      { password_hash: null }
+      {
+        password_hash: [
+          null,
+          'FAKE_HASH_NOT_A_REAL_PASSWORD',
+        ],
+      }
     );
   },
 

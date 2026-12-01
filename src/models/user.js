@@ -14,8 +14,7 @@ module.exports = (sequelize, DataTypes) =>
     },
     {
       tableName: 'users',
-      timestamps: true,
-      createdAt: 'created_at',
+      timestamps: false,
       updatedAt: false,
       // Week 12: the hash never leaves the database by accident.
       // Only the login query asks for it, with User.scope('withPassword').
