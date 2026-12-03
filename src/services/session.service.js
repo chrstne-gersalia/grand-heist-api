@@ -1,6 +1,9 @@
 
 const sessionRepository = require('../repositories/session.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
+const questionRepository = require('../repositories/question.repository');
+const playerRepository = require('../repositories/player.repository');
+const answerRepository = require('../repositories/answer.repository');
 
 const {
     notFound,
@@ -85,33 +88,135 @@ async function update(code, changes, user) {
         throw forbidden('Only the host who owns this session may update it.');
     }
 
-    const NEXT_STATUS = {
-        waiting: ['playing', 'ended'],
-        playing: ['ended'],
-        ended: [],
-    };
+    const updates = {};
 
-    if (!NEXT_STATUS[session.status]?.includes(changes.status)) {
-        throw conflict(
-            'INVALID_SESSION_STATUS_TRANSITION',
-            `Cannot change session status from ${session.status} to ${changes.status}.`
+    // Start the game.
+    if (changes.status !== undefined) {
+        const NEXT_STATUS = {
+            waiting: ['playing', 'ended'],
+            playing: ['ended'],
+            ended: [],
+        };
+
+        if (!NEXT_STATUS[session.status]?.includes(changes.status)) {
+            throw conflict(
+                'INVALID_SESSION_STATUS_TRANSITION',
+                `Cannot change session status from ${session.status} to ${changes.status}.`
+            );
+        }
+
+        updates.status = changes.status;
+
+        if (changes.status === 'playing') {
+            updates.started_at = new Date();
+            updates.current_position = 1;
+            updates.question_started_at = new Date();
+        }
+
+        if (changes.status === 'ended') {
+            updates.ended_at = new Date();
+        }
+    }
+
+    if (changes.current_position !== undefined) {
+        if (session.status !== 'playing') {
+            throw conflict(
+                'SESSION_NOT_RUNNING',
+                'The session must be playing before advancing questions.'
+            );
+        }
+
+        const questions = await questionRepository.findAllBySetId(
+            session.set_id
         );
+
+        const totalQuestions = questions.length;
+
+        if (session.current_position >= totalQuestions) {
+            throw conflict(
+                'NO_MORE_QUESTIONS',
+                'The session has already reached its last question.'
+            );
+        }
+
+        const expectedPosition = (session.current_position || 0) + 1;
+
+        if (changes.current_position !== expectedPosition) {
+            throw conflict(
+                'NOT_NEXT_QUESTION',
+                `The next question position must be ${expectedPosition}.`
+            );
+        }
+
+        const currentQuestion = questions[session.current_position - 1];
+
+        if (!currentQuestion) {
+            throw conflict(
+                'CURRENT_QUESTION_NOT_FOUND',
+                'The current question could not be found.'
+            );
+        }
+
+        const players = await playerRepository.findAllBySession(
+            session.session_id
+        );
+
+        if (players.length === 0) {
+            throw conflict(
+                'NO_PLAYERS',
+                'There are no players in this session.'
+            );
+        }
+
+        const answeredCount =
+            await answerRepository.countByPlayersAndQuestion(
+                players.map((player) => player.player_id),
+                currentQuestion.question_id
+            );
+
+        if (answeredCount !== players.length) {
+            throw conflict(
+                'QUESTION_NOT_COMPLETED',
+                'All players must answer the current question before advancing.'
+            );
+        }
+
+        updates.current_position = changes.current_position;
+        updates.question_started_at = new Date();
     }
 
-    const timestamps = {};
+    return sessionRepository.update(session, updates);
+}
 
-    if (changes.status === 'playing') {
-        timestamps.started_at = new Date();
-    }
+async function getLeaderboard(code, limit = 10) {
+    const session = await findOrFail(code);
 
-    if (changes.status === 'ended') {
-        timestamps.ended_at = new Date();
-    }
+    const totalQuestions = await questionRepository.countBySetId(
+        session.set_id
+    );
 
-    return sessionRepository.update(session, {
-        ...changes,
-        ...timestamps,
-    });
+    const players = await playerRepository.findLeaderboard(
+        session.session_id,
+        limit
+    );
+
+    const leaderboard = await Promise.all(
+        players.map(async (player) => {
+            const answeredQuestions = await answerRepository.countByPlayer(
+                player.player_id
+            );
+
+            return {
+                player_id: player.player_id,
+                nickname: player.nickname,
+                score: player.final_score,
+                status: player.status,
+                completed: answeredQuestions === totalQuestions,
+            };
+        })
+    );
+
+    return leaderboard;
 }
 
 module.exports = {
@@ -119,6 +224,7 @@ module.exports = {
     create,
     get,
     update,
+    getLeaderboard,
     randomCode,
     MAX_PLAYERS,
 };

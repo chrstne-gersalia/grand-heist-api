@@ -10,6 +10,8 @@ function toJson(session) {
     status: session.status,
     started_at: session.started_at,
     ended_at: session.ended_at,
+    question_started_at: session.question_started_at,
+    current_position: session.current_position,
   };
 }
 
@@ -32,4 +34,16 @@ async function update(req, res) {
   res.status(200).json(toJson(session));
 }
 
-module.exports = { create, get, update };
+async function getLeaderboard(req, res) {
+  const { code } = matchedData(req, { locations: ['params'] });
+  const { limit } = matchedData(req, { locations: ['query'] });
+
+  const leaderboard = await sessionService.getLeaderboard(
+      code,
+      limit === undefined ? 10 : Number(limit)
+  );
+
+  res.status(200).json({ leaderboard });
+}
+
+module.exports = { create, get, update, getLeaderboard };

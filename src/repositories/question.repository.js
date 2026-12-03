@@ -8,6 +8,43 @@ function findAllBySetId(setId) {
   });
 }
 
+function countBySetId(setId) {
+    return Question.count({
+      where: { set_id: setId },
+    });
+  }
+
+function findByPosition(setId, position) {
+  return Question.findOne({
+    where: { set_id: setId },
+    attributes: [
+      'question_id',
+      'set_id',
+      'question_text',
+      'question_type',
+      'time_limit_sec',
+    ],
+    include: [
+      {
+        model: QuestionChoice,
+        attributes: ['choice_index', 'choice_text'],
+      },
+    ],
+    order: [['question_id', 'ASC']],
+    offset: position - 1,
+  });
+}
+
+function findByPositionForAnswer(setId, position, options = {}) {
+    return Question.findOne({
+      where: { set_id: setId },
+      include: [QuestionChoice],
+      order: [['question_id', 'ASC']],
+      offset: position - 1,
+      ...options,
+    });
+  }
+
 function findById(questionId, setId) {
   return Question.findOne({
     where: { question_id: questionId, set_id: setId },
@@ -83,7 +120,10 @@ async function remove(question) {
 
 module.exports = {
   findAllBySetId,
+  countBySetId,
   findById,
+  findByPosition,
+  findByPositionForAnswer,
   create,
   update,
   remove,
