@@ -12,6 +12,10 @@ function findByCode(joinCode) {
     return GameSession.findOne({ where: { join_code: joinCode } });
 }
 
+function existsBySetId(setId) {
+    return GameSession.findOne({ where: { set_id: setId }, attributes: ['session_id'], });
+}
+
 function create(data) {
     return GameSession.create(data);
 }
@@ -24,6 +28,7 @@ module.exports = {
     findAll,
     findById,
     findByCode,
+    existsBySetId,
     create,
     update,
 };
