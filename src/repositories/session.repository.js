@@ -8,8 +8,11 @@ function findById(sessionId) {
     return GameSession.findByPk(sessionId);
 }
 
-function findByCode(joinCode) {
-    return GameSession.findOne({ where: { join_code: joinCode } });
+function findByCode(joinCode, options = {}) {
+    return GameSession.findOne({
+        where: { join_code: joinCode },
+        ...options,
+    });
 }
 
 function existsBySetId(setId) {

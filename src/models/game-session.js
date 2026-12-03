@@ -8,6 +8,8 @@ module.exports = (sequelize, DataTypes) =>
         status: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'waiting' },
         started_at: { type: DataTypes.DATE, allowNull: true },
         ended_at: { type: DataTypes.DATE, allowNull: true },
+        question_started_at: { type: DataTypes.DATE, allowNull: true },
+        current_position: { type: DataTypes.INTEGER, allowNull: true },
       },
       { tableName: 'sessions', timestamps: false }
     );

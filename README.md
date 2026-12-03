@@ -85,11 +85,14 @@ Base URL: `http://localhost:3001/api/v1`
 | PATCH | /sessions/:code | Change session status | Session host |
 | POST | /sessions/:code/players | Join a game session | Player |
 | GET | /sessions/:code/players | List session players | Anyone with the session code |
+| GET | /sessions/:code/question | Get the current question | Anyone with the session code |
+| POST | /sessions/:code/answers | Submit an answer | Player |
+| GET | /sessions/:code/leaderboard | Get the session leaderboard | Anyone with the session code |
 
 ## What "completed" means in my game
 
-A player is considered completed when they have answered every question in the question set assigned to the finished game session.
-The number of distinct questions answered by the player must equal the total number of questions in that session's question set.
+A player is considered completed when they have submitted an answer to every question in the question set assigned to the game session, regardless of whether their answers are correct or incorrect.
+The number of distinct questions answered by the player must equal the total number of questions in that session's question set. This completion rule is used by both the session leaderboard and the results endpoint.
 Players who have not answered every question are marked as incomplete and do not receive a rank or appear on the podium.
 
 ## Tables
