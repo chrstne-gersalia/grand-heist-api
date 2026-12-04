@@ -16,6 +16,7 @@ async function main() {
   const [, created] = await User.findOrCreate({
     where: { school_id: schoolId },
     defaults: {
+      username: `admin_${schoolId}`,
       full_name: 'Library Administrator',
       email: `${schoolId}@admin.invalid`,
       role: 'ADMIN',
@@ -26,8 +27,8 @@ async function main() {
 }
 
 main()
-  .catch((error) => {
-    console.error('create-admin failed:', error.message);
-    process.exitCode = 1;
-  })
+.catch((error) => {
+  console.error('create-admin failed:', error);
+  process.exitCode = 1;
+})
   .finally(() => sequelize.close());
