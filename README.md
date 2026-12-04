@@ -117,3 +117,22 @@ The results endpoint uses the following database tables:
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+
+## How to run the tests
+
+Run the complete test suite:
+
+```bash
+npm test
+```
+
+Run tests with coverage:
+
+```bash
+npm run test:coverage
+```
+
+The tests use a separate test database (`grand_heist_test`). The Jest global setup rebuilds this database before running tests. The main development database is not affected.
+
+Current test coverage: 74.43% lines.
