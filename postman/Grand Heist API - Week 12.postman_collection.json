@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "322dedea-e934-4af4-aeac-4148dab61981",
-    "name": "Grand Heist API - Week 12",
+    "_postman_id": "93fb5547-be48-4371-8430-dfedcb46f617",
+    "name": "Grand Heist API - Week 12 Copy",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "59380922",
-    "_collection_link": "https://go.postman.co/collection/59380922-322dedea-e934-4af4-aeac-4148dab61981?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/59380922-93fb5547-be48-4371-8430-dfedcb46f617?source=collection_link"
   },
   "item": [
     {
@@ -21,7 +21,11 @@
                   "    pm.response.to.have.status(200);\r",
                   "});\r",
                   "\r",
-                  "pm.collectionVariables.set(\"hostToken\", pm.response.json().token);"
+                  "var hostLoginResponse = pm.response.json();\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"hostToken\", hostLoginResponse.token);\r",
+                  "pm.collectionVariables.set(\"host_user_id\", hostLoginResponse.user.user_id);\r",
+                  "pm.collectionVariables.set(\"runSince\", new Date(Date.now() - 60000).toISOString());"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -41,16 +45,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
@@ -85,16 +80,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
@@ -104,10 +90,13 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.collectionVariables.set(\"secondPlayerToken\", pm.response.json().token);"
-                ],
                 "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player login successful\", function () {\n",
+                  "    pm.response.to.have.status(200);\n",
+                  "});\n",
+                  "pm.collectionVariables.set(\"secondPlayerToken\", pm.response.json().token);\n"
+                ],
                 "packages": {},
                 "requests": {}
               }
@@ -125,16 +114,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
@@ -169,16 +149,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
@@ -213,16 +184,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         }
@@ -244,7 +206,29 @@
                   "\r",
                   "pm.test(\"New account is PLAYER\", function () {\r",
                   "    pm.expect(pm.response.json().user.role).to.eql(\"PLAYER\");\r",
-                  "});"
+                  "});\r",
+                  "\r",
+                  "pm.collectionVariables.set(\r",
+                  "    \"registered_school_id\",\r",
+                  "    pm.collectionVariables.get(\"register_school_id\")\r",
+                  ");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const uniqueId = Math.floor(1000 + Math.random() * 9000);\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"registerSchoolId\", \"2026-\" + uniqueId);\r",
+                  "pm.collectionVariables.set(\r",
+                  "    \"registerEmail\",\r",
+                  "    \"register\" + Date.now() + \"@grandheist.test\"\r",
+                  ");"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -257,23 +241,14 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"school_id\": \"2026-2003\",\r\n  \"username\": \"testplayer3\",\r\n  \"full_name\": \"Test Player Three\",\r\n  \"email\": \"testplayer3@grandheist.test\",\r\n  \"password\": \"StrongPass123!\"\r\n}",
+              "raw": "{\r\n  \"school_id\": \"{{registerSchoolId}}\",\r\n  \"username\": \"{{registerSchoolId}}\",\r\n  \"full_name\": \"Register Test User\",\r\n  \"email\": \"{{registerEmail}}\",\r\n  \"password\": \"TestPass123!\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/register"
           },
           "response": []
         },
@@ -306,16 +281,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
@@ -348,16 +314,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/register"
           },
           "response": []
         },
@@ -390,16 +347,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
@@ -422,6 +370,21 @@
                 "packages": {},
                 "requests": {}
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const id = String(Date.now()).slice(-4);\r",
+                  "\r",
+                  "pm.variables.set(\"admin_school_id\", `2026-${id}`);\r",
+                  "pm.variables.set(\"admin_username\", `admin${id}`);\r",
+                  "pm.variables.set(\"admin_email\", `admin${id}@grandheist.test`);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
             }
           ],
           "request": {
@@ -429,23 +392,14 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"school_id\": \"2026-2004\",\r\n  \"username\": \"adminrequest2\",\r\n  \"full_name\": \"Admin Request Test Two\",\r\n  \"email\": \"adminrequest2@grandheist.test\",\r\n  \"password\": \"StrongPass123!\",\r\n  \"role\": \"ADMIN\"\r\n}",
+              "raw": "{\r\n  \"school_id\": \"{{admin_school_id}}\",\r\n  \"username\": \"{{admin_username}}\",\r\n  \"full_name\": \"Admin Request Test\",\r\n  \"email\": \"{{admin_email}}\",\r\n  \"password\": \"StrongPass123!\",\r\n  \"role\": \"ADMIN\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/register"
           },
           "response": []
         },
@@ -464,6 +418,20 @@
                 "packages": {},
                 "requests": {}
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\r",
+                  "    \"duplicate_school_id\",\r",
+                  "    pm.collectionVariables.get(\"registered_school_id\")\r",
+                  ");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
             }
           ],
           "request": {
@@ -471,23 +439,14 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"school_id\": \"2026-2003\",\r\n  \"username\": \"duplicateplayer\",\r\n  \"full_name\": \"Duplicate Player\",\r\n  \"email\": \"duplicateplayer@grandheist.test\",\r\n  \"password\": \"StrongPass123!\"\r\n}",
+              "raw": "{\r\n  \"school_id\": \"{{registerSchoolId}}\",\r\n  \"username\": \"duplicate-test\",\r\n  \"full_name\": \"Duplicate Test User\",\r\n  \"email\": \"duplicate@grandheist.test\",\r\n  \"password\": \"TestPass123!\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/register"
           },
           "response": []
         },
@@ -521,16 +480,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/me"
           },
           "response": []
         },
@@ -557,16 +507,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/me"
           },
           "response": []
         },
@@ -600,16 +541,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/me"
           },
           "response": []
         },
@@ -642,16 +574,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/me"
           },
           "response": []
         },
@@ -685,15 +608,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ]
-            }
+            "url": "{{baseUrl}}/users"
           },
           "response": []
         },
@@ -727,15 +642,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ]
-            }
+            "url": "{{baseUrl}}/users"
           },
           "response": []
         },
@@ -778,17 +685,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/users/1/role",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "1",
-                "role"
-              ]
-            }
+            "url": "{{baseUrl}}/users/1/role"
           },
           "response": []
         },
@@ -831,17 +728,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/users/6/role",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "6",
-                "role"
-              ]
-            }
+            "url": "{{baseUrl}}/users/6/role"
           },
           "response": []
         }
@@ -887,15 +774,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
@@ -944,15 +823,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
@@ -1001,15 +872,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
@@ -1036,15 +899,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
@@ -1084,15 +939,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
@@ -1132,15 +979,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
@@ -1180,16 +1019,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}"
           },
           "response": []
         },
@@ -1229,16 +1059,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "999"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/999"
           },
           "response": []
         },
@@ -1278,16 +1099,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/abc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "abc"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/abc"
           },
           "response": []
         },
@@ -1336,16 +1148,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}"
           },
           "response": []
         },
@@ -1394,16 +1197,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}"
           },
           "response": []
         },
@@ -1452,16 +1246,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}"
           },
           "response": []
         },
@@ -1501,16 +1286,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}"
           },
           "response": []
         }
@@ -1605,19 +1381,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions"
           },
           "response": []
         },
@@ -1671,19 +1435,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions"
           },
           "response": []
         },
@@ -1723,20 +1475,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}"
           },
           "response": []
         },
@@ -1776,20 +1515,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/123",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "123"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/123"
           },
           "response": []
         },
@@ -1829,20 +1555,7 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/999999",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "999999"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/999999"
           },
           "response": []
         },
@@ -1896,21 +1609,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}",
-                "players"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
           "response": []
         },
@@ -1964,21 +1663,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}",
-                "players"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
           "response": []
         },
@@ -2032,29 +1717,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}",
-                "players"
-              ],
-              "query": [
-                {
-                  "key": "",
-                  "value": null,
-                  "type": "text",
-                  "disabled": true
-                }
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
           "response": []
         },
@@ -2108,21 +1771,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}",
-                "players"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
           "response": []
         },
@@ -2176,20 +1825,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}"
           },
           "response": []
         },
@@ -2243,21 +1879,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}",
-                "players"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
           "response": []
         },
@@ -2311,20 +1933,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/{{code}}",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "{{code}}"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{code}}"
           },
           "response": []
         }
@@ -2334,7 +1943,168 @@
       "name": "Question bank",
       "item": [
         {
+          "name": "Create fresh question set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Question set created\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "});\r",
+                  "\r",
+                  "const freshSetIdForCollection = pm.response.json().id;\r",
+                  "\r",
+                  "pm.expect(freshSetIdForCollection).to.exist;\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"setId\", String(freshSetIdForCollection));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Fresh Question Bank Test\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/question-sets"
+          },
+          "response": []
+        },
+        {
+          "name": "Include questions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Include questions returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets/{{setId}}?include=questions"
+          },
+          "response": []
+        },
+        {
+          "name": "Create question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Create question returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([201]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"What is the capital of the Philippines?\",\r\n  \"question_type\": \"MULTIPLE_CHOICE\",\r\n  \"time_limit_sec\": 30,\r\n  \"choices\": [\r\n    {\"choice_text\": \"Manila\", \"is_correct\": true},\r\n    {\"choice_text\": \"Cebu\", \"is_correct\": false},\r\n    {\"choice_text\": \"Davao\", \"is_correct\": false},\r\n    {\"choice_text\": \"Quezon City\", \"is_correct\": false}\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/question-sets/{{setId}}/questions"
+          },
+          "response": []
+        },
+        {
           "name": "Good upload",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Good upload returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2347,7 +2117,14 @@
               ]
             },
             "method": "PUT",
-            "header": [],
+            "header": [
+              {
+                "key": "",
+                "value": "",
+                "type": "text",
+                "disabled": true
+              }
+            ],
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -2359,22 +2136,30 @@
                 }
               ]
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}/cover",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}",
-                "cover"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}/cover"
           },
           "response": []
         },
         {
           "name": "Wrong file type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Wrong file type returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([400, 415, 422]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2399,22 +2184,30 @@
                 }
               ]
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}/cover",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}",
-                "cover"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}/cover"
           },
           "response": []
         },
         {
           "name": "Too big",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Too big returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([400, 413, 422]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2435,26 +2228,31 @@
                   "key": "cover",
                   "type": "file",
                   "uuid": "8bbc067d-b4c2-4d0d-956c-2a2000e9bf1a",
-                  "src": "/C:/Users/Administrator/Documents/grand-heist-api/postman/fixtures/cover.png"
+                  "src": "/C:/Users/Administrator/Documents/grand-heist-api/postman/fixtures/too-big.png"
                 }
               ]
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/{{setId}}/cover",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "{{setId}}",
-                "cover"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}/cover"
           },
           "response": []
         },
         {
           "name": "Paging",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Paging returns an expected status\", function () {\n",
+                  "    pm.expect([200]).to.include(pm.response.code);\n",
+                  "});\n"
+                ],
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2468,30 +2266,27 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets?page=1&limit=5",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "limit",
-                  "value": "5"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets?page=1&limit=5"
           },
           "response": []
         },
         {
           "name": "Empty search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Empty search returns an expected status\", function () {\n",
+                  "    pm.expect([200]).to.include(pm.response.code);\n",
+                  "});\n"
+                ],
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2505,131 +2300,64 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets?q=",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ],
-              "query": [
-                {
-                  "key": "q",
-                  "value": ""
-                }
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets?q="
           },
           "response": []
         },
         {
           "name": "Bad sort",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{hostToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets?sort=invalid_column",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "invalid_column"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Include questions",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{hostToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/1?include=questions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "1"
-              ],
-              "query": [
-                {
-                  "key": "include",
-                  "value": "questions"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create question",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{hostToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"question_text\": \"What is the capital of the Philippines?\",\r\n  \"question_type\": \"MULTIPLE_CHOICE\",\r\n  \"time_limit_sec\": 30,\r\n  \"choices\": [\r\n    {\r\n      \"choice_text\": \"Manila\",\r\n      \"is_correct\": true\r\n    },\r\n    {\r\n      \"choice_text\": \"Cebu\",\r\n      \"is_correct\": false\r\n    },\r\n    {\r\n      \"choice_text\": \"Davao\",\r\n      \"is_correct\": false\r\n    },\r\n    {\r\n      \"choice_text\": \"Quezon City\",\r\n      \"is_correct\": false\r\n    }\r\n  ]\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bad sort returns an expected status\", function () {\n",
+                  "    pm.expect([400]).to.include(pm.response.code);\n",
+                  "});\n"
+                ],
+                "packages": {},
+                "requests": {}
               }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/1/questions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "1",
-                "questions"
-              ]
             }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets?sort=invalid_column"
           },
           "response": []
         },
         {
           "name": "Two correct choices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Two correct choices returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([400]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2652,22 +2380,30 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/1/questions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "1",
-                "questions"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}/questions"
           },
           "response": []
         },
         {
           "name": "Player adds a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player adds a question returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([403]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2690,22 +2426,30 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/1/questions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "1",
-                "questions"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}/questions"
           },
           "response": []
         },
         {
           "name": "Create session for frozen set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Create session for frozen set returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([201, 409]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2721,27 +2465,37 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"set_id\": 1\r\n}",
+              "raw": "{\r\n  \"set_id\": {{setId}}\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/sessions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions"
           },
           "response": []
         },
         {
           "name": "Edit set in use",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Edit set in use returns an expected status\", function () {",
+                  "",
+                  "    pm.expect([400, 409]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -2764,16 +2518,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}/question-sets/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "question-sets",
-                "1"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{setId}}"
           },
           "response": []
         }
@@ -2783,176 +2528,19 @@
       "name": "Play a whole game",
       "item": [
         {
-          "name": "01 - Host Login",
+          "name": "00 - Create Question Set",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Host login successful\", function () {\r",
-                  "    pm.response.to.have.status(200);\r",
-                  "});\r",
-                  "\r",
-                  "const response = pm.response.json();\r",
-                  "\r",
-                  "pm.collectionVariables.set(\"host_token\", response.token);\r",
-                  "pm.collectionVariables.set(\"host_user_id\", response.user.user_id);"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"school_id\": \"2026-1001\",\r\n  \"password\": \"GrandHeist123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "login"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "02 - Create Game (2 Questions)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{host_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"set_id\": 2\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "03 - Player 1 Login",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Player 1 login successful\", function () {\r",
-                  "    pm.response.to.have.status(200);\r",
-                  "});\r",
-                  "\r",
-                  "const response = pm.response.json();\r",
-                  "\r",
-                  "pm.collectionVariables.set(\"player1_token\", response.token);"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"school_id\": \"2026-1002\",\r\n  \"password\": \"GrandHeist123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "login"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "04 - Player 1 Joins Game",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const response = pm.response.json();\r",
-                  "\r",
-                  "pm.collectionVariables.set(\"session_code\", response.session.code);\r",
-                  "pm.collectionVariables.set(\"player1_id\", response.player_id);\r",
-                  "\r",
-                  "pm.test(\"Player 1 joined successfully\", function () {\r",
-                  "    pm.response.to.have.status(201);\r",
+                  "var gameplaySetResponse = pm.response.json();",
+                  "",
+                  "pm.collectionVariables.set(\"gameSetId\", gameplaySetResponse.id);",
+                  "",
+                  "pm.test(\"Gameplay question set created\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "    pm.expect(gameplaySetResponse.id).to.exist;",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -2967,7 +2555,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{player1_token}}",
+                  "value": "{{hostToken}}",
                   "type": "string"
                 }
               ]
@@ -2976,45 +2564,39 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"Shadowfox\"\r\n}",
+              "raw": "{\n  \"title\": \"Grand Heist Gameplay Test\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/608824/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "608824",
-                "players"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
         {
-          "name": "05 - Player 2 Login",
+          "name": "00.1 - Add Question 1",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Player 2 login successful\", function () {\r",
-                  "    pm.response.to.have.status(200);\r",
-                  "});\r",
-                  "\r",
-                  "const response = pm.response.json();\r",
-                  "\r",
-                  "pm.collectionVariables.set(\"player2_token\", response.token);"
+                  "pm.test(\"Gameplay question 1 created\", function () {",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "var gameplayQuestion1Response = pm.response.json();",
+                  "",
+                  "var gameplayQuestion1Id =",
+                  "    gameplayQuestion1Response.question_id ??",
+                  "    gameplayQuestion1Response.id ??",
+                  "    gameplayQuestion1Response.question?.question_id ??",
+                  "    gameplayQuestion1Response.question?.id;",
+                  "",
+                  "pm.expect(gameplayQuestion1Id, \"created question 1 ID\").to.exist;",
+                  "",
+                  "pm.collectionVariables.set(\"gameQuestion1Id\", String(gameplayQuestion1Id));"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -3024,43 +2606,97 @@
           ],
           "request": {
             "auth": {
-              "type": "noauth"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"school_id\": \"2026-1003\",\r\n  \"password\": \"GrandHeist123\"\r\n}",
+              "raw": "{\n  \"question_text\": \"What is the capital of the Philippines?\",\n  \"question_type\": \"MULTIPLE_CHOICE\",\n  \"time_limit_sec\": 60,\n  \"choices\": [\n    {\n      \"choice_text\": \"Manila\",\n      \"is_correct\": true\n    },\n    {\n      \"choice_text\": \"Cebu\",\n      \"is_correct\": false\n    },\n    {\n      \"choice_text\": \"Davao\",\n      \"is_correct\": false\n    },\n    {\n      \"choice_text\": \"Quezon City\",\n      \"is_correct\": false\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "auth",
-                "login"
-              ]
-            }
+            "url": "{{baseUrl}}/question-sets/{{gameSetId}}/questions"
           },
           "response": []
         },
         {
-          "name": "06 - Player 2 Joins Game",
+          "name": "00.2 - Add Question 2",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Gameplay question 2 created\", function () {",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "var gameplayQuestion2Response = pm.response.json();",
+                  "",
+                  "var gameplayQuestion2Id =",
+                  "    gameplayQuestion2Response.question_id ??",
+                  "    gameplayQuestion2Response.id ??",
+                  "    gameplayQuestion2Response.question?.question_id ??",
+                  "    gameplayQuestion2Response.question?.id;",
+                  "",
+                  "pm.expect(gameplayQuestion2Id, \"created question 2 ID\").to.exist;",
+                  "",
+                  "pm.collectionVariables.set(\"gameQuestion2Id\", String(gameplayQuestion2Id));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"Which planet is known as the Red Planet?\",\n  \"question_type\": \"MULTIPLE_CHOICE\",\n  \"time_limit_sec\": 60,\n  \"choices\": [\n    {\n      \"choice_text\": \"Venus\",\n      \"is_correct\": false\n    },\n    {\n      \"choice_text\": \"Mars\",\n      \"is_correct\": true\n    },\n    {\n      \"choice_text\": \"Jupiter\",\n      \"is_correct\": false\n    },\n    {\n      \"choice_text\": \"Mercury\",\n      \"is_correct\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/question-sets/{{gameSetId}}/questions"
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Check Available Question Sets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Question sets can be listed\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
                   ""
                 ],
                 "type": "text/javascript",
@@ -3075,132 +2711,89 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{player2_token}}",
+                  "value": "{{hostToken}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"nickname\": \"Nightowl\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/players",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "players"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "07 - Start Game",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{host_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"status\": \"playing\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/954301",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "954301"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "08 - Get Current Question",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/question",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "question"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "09 - Check Available Question Sets",
-          "request": {
-            "method": "GET",
-            "header": []
+            "url": "{{baseUrl}}/question-sets"
           },
           "response": []
         },
         {
           "name": "10 - Get Questions in Set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Gameplay question set and questions can be read\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": "{{baseUrl}}/question-sets/{{gameSetId}}/questions"
           },
           "response": []
         },
         {
-          "name": "00 - Create Question Set",
+          "name": "02 - Create Game (2 Questions)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Game session created\", function () {",
+                  "",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "const code = body.code ?? body.session?.code;",
+                  "",
+                  "pm.expect(code, \"new session code\").to.exist;",
+                  "",
+                  "pm.collectionVariables.set(\"gameCode\", String(code));",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{host_token}}",
+                  "value": "{{hostToken}}",
                   "type": "string"
                 }
               ]
@@ -3209,115 +2802,71 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"title\": \"Grand Heist Gameplay Test\"\r\n}",
+              "raw": "{\n  \"set_id\": {{gameSetId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "question-sets"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions"
           },
           "response": []
         },
         {
-          "name": "00.1 - Add Question 1",
+          "name": "03 - Player 1 Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Player 1 login successful\", function () {\n",
+                  "    pm.response.to.have.status(200);\n",
+                  "});\n",
+                  "pm.collectionVariables.set(\"player1_token\", pm.response.json().token);\n"
+                ],
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{host_token}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"question_text\": \"What is the capital of the Philippines?\",\r\n  \"question_type\": \"MULTIPLE_CHOICE\",\r\n  \"time_limit_sec\": 60,\r\n  \"choices\": [\r\n    {\"choice_text\": \"Manila\", \"is_correct\": true},\r\n    {\"choice_text\": \"Cebu\", \"is_correct\": false},\r\n    {\"choice_text\": \"Davao\", \"is_correct\": false},\r\n    {\"choice_text\": \"Quezon City\", \"is_correct\": false}\r\n  ]\r\n}",
+              "raw": "{\n  \"school_id\": \"2026-1002\",\n  \"password\": \"GrandHeist123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/2/questions",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "question-sets",
-                "2",
-                "questions"
-              ]
-            }
+            "url": "{{baseUrl}}/auth/login"
           },
           "response": []
         },
         {
-          "name": "00.2 - Add Question 2",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{host_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"question_text\": \"Which planet is known as the Red Planet?\",\r\n  \"question_type\": \"MULTIPLE_CHOICE\",\r\n  \"time_limit_sec\": 60,\r\n  \"choices\": [\r\n    {\"choice_text\": \"Venus\", \"is_correct\": false},\r\n    {\"choice_text\": \"Mars\", \"is_correct\": true},\r\n    {\"choice_text\": \"Jupiter\", \"is_correct\": false},\r\n    {\"choice_text\": \"Mercury\", \"is_correct\": false}\r\n  ]\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "04 - Player 1 Joins Game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 1 joined the game\", function () {",
+                  "",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/question-sets/2/questions",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "question-sets",
-                "2",
-                "questions"
-              ]
             }
-          },
-          "response": []
-        },
-        {
-          "name": "11 - Player 1 Answer Q1",
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -3333,40 +2882,79 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 2,\r\n  \"choice_index\": 0\r\n}",
+              "raw": "{\n  \"nickname\": \"Shadowfox\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/115399/answers",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "115399",
-                "answers"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/players"
           },
           "response": []
         },
         {
-          "name": "12 - Player 2 Answer Q1",
+          "name": "05 - Player 2 Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 2 login successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set(\"player2Token\", pm.response.json().token);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"2026-1003\",\n  \"password\": \"GrandHeist123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Player 2 Joins Game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 2 joined the game\", function () {",
+                  "",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{player2_token}}",
+                  "value": "{{player2Token}}",
                   "type": "string"
                 }
               ]
@@ -3375,82 +2963,44 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 2,\r\n  \"choice_index\": 0\r\n}",
+              "raw": "{\n  \"nickname\": \"Nightowl\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/115399/answers",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "115399",
-                "answers"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/players"
           },
           "response": []
         },
         {
-          "name": "13 - Player 1 Duplicate Answer Q1",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{player1_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 2,\r\n  \"choice_index\": 0\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "07 - Start Game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Host starts the game\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/answers",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "answers"
-              ]
             }
-          },
-          "response": []
-        },
-        {
-          "name": "14 - Skip Question Test",
+          ],
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{host_token}}",
+                  "value": "{{hostToken}}",
                   "type": "string"
                 }
               ]
@@ -3459,225 +3009,492 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"current_position\": 2\r\n}",
+              "raw": "{\n  \"status\": \"playing\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/115399",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "115399"
-              ]
-            }
+            "url": "{{baseUrl}}/sessions/{{gameCode}}"
           },
           "response": []
         },
         {
-          "name": "15 - Player 1 Answer Q2",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{player1_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 3,\r\n  \"choice_index\": 1\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "name": "08 - Get Current Question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Current game question is available\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/answers",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "answers"
-              ]
             }
-          },
-          "response": []
-        },
-        {
-          "name": "16 - Player 2 Answer Q2",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{player2_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 3,\r\n  \"choice_index\": 1\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/answers",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "answers"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "17 - Player 1 Duplicate Answer Q2",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{player1_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 3,\r\n  \"choice_index\": 1\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/answers",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "answers"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "18 - Close Game",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{host_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"status\": \"ended\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "19 - Get Leaderboard",
+          ],
           "request": {
             "auth": {
               "type": "noauth"
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "http://localhost:3001/api/v1/sessions/517009/leaderboard",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "sessions",
-                "517009",
-                "leaderboard"
-              ]
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/question"
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Player 1 Answer Q1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 1 answers question 1\", function () {",
+                  "",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
             }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{player1_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": {{gameQuestion1Id}},\n  \"choice_index\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/answers"
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Player 1 Duplicate Answer Q1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Duplicate answer for question 1 is rejected\", function () {",
+                  "",
+                  "    pm.expect([409]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{player1_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": {{gameQuestion1Id}},\n  \"choice_index\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/answers"
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Player 2 Answer Q1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 2 answers question 1\", function () {",
+                  "",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{player2Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": {{gameQuestion1Id}},\n  \"choice_index\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/answers"
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Skip Question Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Host advances to question 2\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}"
+          },
+          "response": []
+        },
+        {
+          "name": "14.1 - Get Current Question 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Question 2 is available after advancing\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/question"
+          },
+          "response": []
+        },
+        {
+          "name": "15 - Player 1 Answer Q2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 1 answers question 2\", function () {",
+                  "",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{player1_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": {{gameQuestion2Id}},\n  \"choice_index\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/answers"
+          },
+          "response": []
+        },
+        {
+          "name": "17 - Player 1 Duplicate Answer Q2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Duplicate answer for question 2 is rejected\", function () {",
+                  "",
+                  "    pm.expect([409]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{player1_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": {{gameQuestion2Id}},\n  \"choice_index\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/answers"
+          },
+          "response": []
+        },
+        {
+          "name": "16 - Player 2 Answer Q2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player 2 answers question 2\", function () {",
+                  "",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{player2Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": {{gameQuestion2Id}},\n  \"choice_index\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/answers"
+          },
+          "response": []
+        },
+        {
+          "name": "18 - Close Game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Host closes the completed game\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ended\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/sessions/{{gameCode}}"
+          },
+          "response": []
+        },
+        {
+          "name": "19 - Get Leaderboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Final leaderboard is available\", function () {\n",
+                  "    pm.response.to.have.status(200);\n",
+                  "});\n"
+                ],
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/leaderboard"
           },
           "response": []
         },
         {
           "name": "20 - Get Results",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Results endpoint returns successfully\", function () {",
+                  "",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "noauth"
@@ -3690,27 +3507,36 @@
                 "type": "text"
               }
             ],
-            "url": {
-              "raw": "http://localhost:3001/api/v1/results?since=2026-12-03T00:00:00.000Z",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3001",
-              "path": [
-                "api",
-                "v1",
-                "results"
-              ],
-              "query": [
-                {
-                  "key": "since",
-                  "value": "2026-12-03T00:00:00.000Z"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}/results?since={{runSince}}"
           },
           "response": []
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
         }
       ]
     }
@@ -3742,7 +3568,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:3001/api/v1"
     },
     {
       "key": "host",
@@ -3802,6 +3628,50 @@
     },
     {
       "key": "player2_token",
+      "value": ""
+    },
+    {
+      "key": "gameSetId",
+      "value": ""
+    },
+    {
+      "key": "gameCode",
+      "value": ""
+    },
+    {
+      "key": "gameQuestion1Id",
+      "value": ""
+    },
+    {
+      "key": "gameQuestion2Id",
+      "value": ""
+    },
+    {
+      "key": "runSince",
+      "value": ""
+    },
+    {
+      "key": "register_school_id",
+      "value": ""
+    },
+    {
+      "key": "register_username",
+      "value": ""
+    },
+    {
+      "key": "register_email",
+      "value": ""
+    },
+    {
+      "key": "registered_school_id",
+      "value": ""
+    },
+    {
+      "key": "registerSchoolId",
+      "value": ""
+    },
+    {
+      "key": "registerEmail",
       "value": ""
     }
   ]
