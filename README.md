@@ -212,3 +212,21 @@ Render free web services may sleep after periods of inactivity. Open the health 
 Source code and project history:
 
 https://github.com/chrstne-gersalia/grand-heist-api
+
+## Project Portfolio
+
+### Documentation
+- [Development Journey](docs/development-journey.md)
+- [Technical Specification](docs/technical-spec.md)
+- [Data Dictionary](docs/data-dictionary.md)
+- [API Reference](docs/api-reference.md)
+- [User Guide](docs/user-guide.md)
+- [SE2 Handoff](docs/se2-handoff.md)
+
+### System Diagrams
+- [Use Case Diagram](docs/diagrams/use-case.png)
+- [Class Diagram](docs/diagrams/class.png)
+- [Sequence Diagram](docs/diagrams/sequence.png)
+- [Activity Diagram](docs/diagrams/activity.png)
+- [Entity Relationship Diagram](docs/diagrams/erd.png)
+- [Architecture Diagram](docs/diagrams/architecture.png)
