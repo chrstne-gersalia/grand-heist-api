@@ -60,7 +60,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Swagger lets developers view and try API endpoints without having to guess the request format.
 
 ## M6 · The SE1 portfolio and the release
-- Dates worked: December 6, 2026 · Time spent:
+- Dates worked: December 6, 2026 · Time spent: 7hrs
 - Goal: Complete the SE1 project portfolio, update the documentation to match the implemented API, and prepare the project for its final release.
 - What I built: Completed the technical specification, data dictionary, generated API reference, user guide, SE2 handoff, and development journey. Updated the CHANGELOG.md and README portfolio links. Created and updated six system diagrams: use case, class, sequence, activity, ERD, and architecture.
 - Evidence: GitHub repository: https://github.com/chrstne-gersalia/grand-heist-api · Branch: `feature/portfolio` · Documentation: `docs/` · Diagrams: `docs/diagrams/`
@@ -71,3 +71,12 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: A final portfolio should document the system that was actually built. Its diagrams, database documentation, API reference, and user guide should agree with the implementation.
 
 ## M7 · The Test Report
+- Dates worked: December 7–8, 2026 · Time spent: 4hrs
+- Goal: Document and verify the completed Grand Heist API through manual testing, automated tests, and live deployment checks.
+- What I built: Completed the CS 313 Test Report covering the API testing process, test results, defect log, GitHub Actions, and live Render API verification. Ran Jest and Supertest tests, Newman collection tests, and the project check. Recorded the test coverage and live API smoke test results.
+- Evidence: Test report: CS313_BSCS 3-2_Gersalia_TestReport.pdf 
+- Problem I hit: Some Newman requests failed because the Postman collection used an incorrect base URL and generated school IDs that did not follow the required format. Some protected requests also needed a valid login token before they could be tested.
+- How I solved it: Updated the Postman requests to use the {{baseUrl}} variable, corrected the generated school ID format to YYYY-####, and ran the Log in folder before testing protected endpoints. Re-ran the collection and verified that all 82 tests passed.
+- Decision I made and why: I used both automated and manual testing, along with a live Render smoke test. Automated tests help check the API consistently, while manual and live tests confirm that important features also work through actual requests.
+- Changes to my design set: Added the completed test report, test results, defect log, coverage information, and deployment verification evidence to the project documentation.
+- What I would explain to a classmate: A test report is not just a list of passed tests. It should also explain what was tested, what problems were found, how they were fixed, and what limitations remain.
